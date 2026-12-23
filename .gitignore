@@ -6,3 +6,9 @@ frontend/dist/
 *.exe
 *.log
 .vscode/
+.env
+.env.*
+!.env.example
+*.exe
+*.log
+
