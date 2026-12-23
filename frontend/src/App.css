@@ -1,1 +1,4 @@
-#root { max-width: 960px; margin: 0 auto; padding: 2rem; text-align: center; }
+main { max-width: 480px; margin: 3rem auto; padding: 1rem; }
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: .3rem; text-align: left; }
+input, button { font: inherit; padding: .7rem; }

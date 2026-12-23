@@ -4,8 +4,11 @@ function Run($exe,$argv){& $exe @argv;if($LASTEXITCODE -ne 0){throw "$exe failed
 Write-Host '[1] Git secret exclusion'
 Run git @('check-ignore','-q','.env.local')
 if(& git ls-files -- .env.local){throw 'Local secret tracked'}
+# Required integration configuration
+. "$PSScriptRoot/scripts/load-local.ps1"
+if (!$env:DATABASE_URL) { throw 'DATABASE_URL missing' }
 Write-Host '[2] Go vet and tests'
-Run go @('vet','./...');Run go @('test','-count=1','-v','./...')
+Run go @('vet','./cmd/...','./internal/...');Run go @('test','-count=1','-v','./cmd/...','./internal/...')
 Write-Host '[3] Frontend build and lint'
 Push-Location frontend
 try{Run npm.cmd @('run','build');Run npm.cmd @('run','lint')}finally{Pop-Location}
@@ -36,4 +39,7 @@ ROLLBACK;
 $sql | & psql -X -w -h localhost -p 5432 -U foodflow_app -d foodflow -v ON_ERROR_STOP=1
 if($LASTEXITCODE -ne 0){throw 'Database tests failed'}
 }finally{$env:PGPASSWORD=$old;Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue;$dbPassword=$null}
+Write-Host '[6] Stage 6 integration'
+. "$PSScriptRoot/scripts/load-local.ps1"
+try { Run go @('test','-count=1','-v','./internal/httpapi','-run','TestAuthIntegration') } finally { Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue; $dbPassword=$null }
 Write-Host 'ALL TESTS PASSED' -ForegroundColor Green

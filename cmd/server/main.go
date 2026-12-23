@@ -34,7 +34,7 @@ func run() error {
 		return errors.New("database connection failed")
 	}
 	defer db.Close()
-	s := &http.Server{Addr: c.HTTPAddr, Handler: httpapi.NewRouter(db), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20}
+	s := &http.Server{Addr: c.HTTPAddr, Handler: httpapi.WithAuth(httpapi.NewRouter(db), db), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20}
 	ch := make(chan error, 1)
 	go func() { slog.Info("FoodFlow started", "address", c.HTTPAddr); ch <- s.ListenAndServe() }()
 	select {
