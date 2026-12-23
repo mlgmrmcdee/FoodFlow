@@ -1,10 +1,10 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
-$secret=Read-Host 'foodflow_app password' -AsSecureString
+. "$PSScriptRoot/load-local.ps1"
 $old=$env:PGPASSWORD
 $temp=[IO.Path]::GetTempFileName()
 try {
- $env:PGPASSWORD=[Net.NetworkCredential]::new('', $secret).Password
+ $env:PGPASSWORD=$dbPassword
  $lines=@('BEGIN;', 'SELECT pg_advisory_xact_lock(73183001);', 'CREATE TABLE IF NOT EXISTS schema_migrations (version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now());')
  foreach($f in (Get-ChildItem migrations -Filter '*.sql' | Sort-Object Name)) {
   if($f.Name -notmatch '^[0-9]+_[a-z0-9_]+\.sql$'){throw 'Invalid migration filename'}
@@ -25,4 +25,4 @@ try {
  [IO.File]::WriteAllLines($temp,[string[]]$lines,[Text.UTF8Encoding]::new($false))
  & psql -X -w -h localhost -p 5432 -U foodflow_app -d foodflow -v ON_ERROR_STOP=1 -f $temp
  if($LASTEXITCODE -ne 0){throw 'Migration failed. Check PostgreSQL output.'}
-} finally { $env:PGPASSWORD=$old; $secret.Dispose(); Remove-Item -LiteralPath $temp -Force }
+} finally { $env:PGPASSWORD=$old; Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue; $dbPassword=$null; Remove-Item -LiteralPath $temp -Force }
