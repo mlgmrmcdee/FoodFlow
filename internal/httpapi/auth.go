@@ -38,6 +38,7 @@ func WithAuth(base http.Handler, db *pgxpool.Pool) http.Handler {
 	m.Handle("/", base)
 	a.registerMenu(m)
 	a.registerOrders(m)
+	a.registerStaffOrders(m)
 	m.HandleFunc("POST /api/auth/login", a.login)
 	m.HandleFunc("GET /api/auth/me", a.me)
 	m.HandleFunc("POST /api/auth/logout", a.logout)
