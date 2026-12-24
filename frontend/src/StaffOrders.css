@@ -1,0 +1,160 @@
+.staff-workspace {
+  min-width: 0;
+}
+
+.staff-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.staff-toolbar label {
+  min-width: 220px;
+}
+
+.staff-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.staff-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.staff-order {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.staff-selected {
+  outline: 2px solid #236b47;
+}
+
+.staff-order-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.staff-order-heading h2 {
+  margin: 0;
+}
+
+.staff-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  width: fit-content;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.status-new {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-accepted {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.status-preparing {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-ready {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-completed {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.staff-meta {
+  font-size: 13px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.staff-detail {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.staff-detail h3 {
+  margin: 12px 0 0;
+}
+
+.staff-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+  overflow-wrap: anywhere;
+}
+
+.staff-total {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 10px 0;
+}
+
+.staff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.staff-danger {
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  background: #fff1f2;
+}
+
+.staff-history {
+  display: grid;
+  gap: 12px;
+}
+
+.staff-history-entry {
+  border-left: 3px solid #d1d5db;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .staff-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .staff-toolbar label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .staff-actions button {
+    width: 100%;
+  }
+}

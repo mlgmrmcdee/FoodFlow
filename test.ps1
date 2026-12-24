@@ -17,14 +17,14 @@ if ($testExit -ne 0) {
     throw 'Go tests failed'
 }
 
-foreach ($required in @('TestAuthIntegration','TestMenuIntegration','TestOrderIntegration','TestStaffOrderIntegration')) {
+foreach ($required in @('TestAuthIntegration','TestMenuIntegration','TestOrderIntegration','TestStaffOrderIntegration','TestStaffSeedIntegration')) {
     if (($results -join "`n") -notmatch ("(?m)^--- PASS: " + $required + " \(")) {
         throw "Required test did not pass: $required"
     }
 }
 Write-Host '[3] Frontend build and lint'
 Push-Location frontend
-try{Run npm.cmd @('run','build');Run npm.cmd @('run','lint')}finally{Pop-Location}
+try{Run npm.cmd @('run','build');Run npm.cmd @('run','lint');Run npm.cmd @('test')}finally{Pop-Location}
 Write-Host '[4] Migration repeatability'
 Run powershell.exe @('-NoProfile','-ExecutionPolicy','Bypass','-File','scripts/migrate.ps1')
 Run powershell.exe @('-NoProfile','-ExecutionPolicy','Bypass','-File','scripts/migrate.ps1')
@@ -53,6 +53,8 @@ $sql | & psql -X -w -h localhost -p 5432 -U foodflow_app -d foodflow -v ON_ERROR
 if($LASTEXITCODE -ne 0){throw 'Database tests failed'}
 }finally{$env:PGPASSWORD=$old;Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue;$dbPassword=$null}
 Write-Host 'ALL TESTS PASSED' -ForegroundColor Green
+
+
 
 
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
 import Cart from './Cart'
+import StaffOrders from './StaffOrders'
 import { useCart } from './useCart'
 
 type User = {
@@ -136,7 +137,7 @@ function parsePrice(value: string): number | null {
 export default function App() {
   const cart = useCart()
   const [user, setUser] = useState<User | null>(null)
-  const [view, setView] = useState<'menu' | 'admin'>('menu')
+  const [view, setView] = useState<'menu' | 'admin' | 'staff'>('menu')
   const [showLogin, setShowLogin] = useState(false)
   const [login, setLogin] = useState('')
   const [password, setPassword] = useState('')
@@ -155,6 +156,8 @@ export default function App() {
 
   const admin = user?.role === 'admin'
   const adminView = admin && view === 'admin'
+  const staff = !!user && ['admin', 'cashier', 'cook', 'waiter'].includes(user.role)
+  const staffView = staff && view === 'staff'
 
   useEffect(() => {
     const controller = new AbortController()
@@ -165,7 +168,15 @@ export default function App() {
       undefined,
       controller.signal,
     )
-      .then(setUser)
+      .then(result => {
+        if (controller.signal.aborted) return
+
+        setUser(result)
+
+        if (['admin', 'cashier', 'cook', 'waiter'].includes(result.role)) {
+          setView('staff')
+        }
+      })
       .catch(error => {
         if (controller.signal.aborted) return
         if (error instanceof ApiError &&
@@ -228,10 +239,15 @@ export default function App() {
     }
   }, [adminView])
 
-  function navigate(next: 'menu' | 'admin') {
+  function navigate(next: 'menu' | 'admin' | 'staff') {
     if (view === next) return
-    setLoading(true)
-    setMenu(emptyMenu)
+    const nextAdmin = admin && next === 'admin'
+
+    if (nextAdmin !== adminView) {
+      setLoading(true)
+      setMenu(emptyMenu)
+    }
+
     setMessage('')
     setView(next)
   }
@@ -252,8 +268,8 @@ export default function App() {
       setPassword('')
       setShowLogin(false)
 
-      if (result.role === 'admin') {
-        navigate('admin')
+      if (['admin', 'cashier', 'cook', 'waiter'].includes(result.role)) {
+        navigate('staff')
       }
     } catch (error) {
       setMessage(
@@ -411,6 +427,16 @@ export default function App() {
             Меню
           </button>
 
+          {staff && (
+            <button
+              disabled={busy}
+              className={staffView ? 'selected' : ''}
+              onClick={() => navigate('staff')}
+            >
+              Заказы
+            </button>
+          )}
+
           {admin && (
             <button
               disabled={busy}
@@ -482,6 +508,10 @@ export default function App() {
           </div>
         )}
 
+        {staffView && user ? (
+          <StaffOrders key={user.id} role={user.role} />
+        ) : (
+          <>
         <div className="page-heading">
           <div>
             <h1>{adminView ? 'Управление меню' : 'Меню заведения'}</h1>
@@ -752,7 +782,10 @@ export default function App() {
           </>
         )}
       {!adminView && <Cart cart={cart} />}
+          </>
+        )}
       </main>
     </>
   )
 }
+
