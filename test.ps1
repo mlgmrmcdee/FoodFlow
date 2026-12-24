@@ -17,7 +17,7 @@ if ($testExit -ne 0) {
     throw 'Go tests failed'
 }
 
-foreach ($required in @('TestAuthIntegration','TestMenuIntegration')) {
+foreach ($required in @('TestAuthIntegration','TestMenuIntegration','TestOrderIntegration')) {
     if (($results -join "`n") -notmatch ("(?m)^--- PASS: " + $required + " \(")) {
         throw "Required test did not pass: $required"
     }
@@ -53,4 +53,5 @@ $sql | & psql -X -w -h localhost -p 5432 -U foodflow_app -d foodflow -v ON_ERROR
 if($LASTEXITCODE -ne 0){throw 'Database tests failed'}
 }finally{$env:PGPASSWORD=$old;Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue;$dbPassword=$null}
 Write-Host 'ALL TESTS PASSED' -ForegroundColor Green
+
 

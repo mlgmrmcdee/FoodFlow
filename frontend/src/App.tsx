@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
+import Cart from './Cart'
+import { useCart } from './useCart'
 
 type User = {
   id: number
@@ -132,6 +134,7 @@ function parsePrice(value: string): number | null {
 }
 
 export default function App() {
+  const cart = useCart()
   const [user, setUser] = useState<User | null>(null)
   const [view, setView] = useState<'menu' | 'admin'>('menu')
   const [showLogin, setShowLogin] = useState(false)
@@ -733,6 +736,13 @@ export default function App() {
                         <strong className="price">
                           {money.format(p.price_minor / 100)}
                         </strong>
+                        <button
+                          className="primary dish-add"
+                          disabled={cart.locked}
+                          onClick={() => cart.add(p)}
+                        >
+                          Добавить в корзину
+                        </button>
                       </article>
                     ))}
                   </div>
@@ -741,6 +751,7 @@ export default function App() {
             })}
           </>
         )}
+      {!adminView && <Cart cart={cart} />}
       </main>
     </>
   )
